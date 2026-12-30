@@ -1,3 +1,6 @@
 # Changelog
 
 Newest version first. Each version: `## vX.Y.Z (YYYY-MM-DD)`, then two sentences.
+
+## v1.0.0 (2026-12-30)
+First public version of the skill, which finds a name with the person, sorts it by their tastes and checks it on domains, code hosts, package registries, social accounts, companies and trade marks. It needs Python 3.9 or later and nothing else, and says "?" rather than "free" when a site did not answer.
