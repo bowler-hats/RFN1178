@@ -1,0 +1,14 @@
+# Versions of this repository (rule 7): after a merge to the default branch, the version CHANGELOG.md opens on, computed
+# by changie in the pull request, is tagged and published as an immutable GitHub release, by the organization's shared
+# workflow called at a pinned commit that Renovate advances. A repository that publishes an image takes instead the
+# workflows of the starter kit's image/ folder, public or private (kit/image/ in bowler-hats/.github).
+name: release
+on:
+  push:
+    branches: [main]
+permissions: {}
+jobs:
+  version:
+    uses: bowler-hats/.github/.github/workflows/version.yml@2a870a1023d2245a99e36e8499f9c44158aeb5a5 # v1.11.1
+    permissions:
+      contents: write # tag and GitHub release

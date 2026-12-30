@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="{{lang}}">
+<head>
+<meta charset="utf-8">
+<title>{{title}}</title>
+<meta name="claude:search" content="Board of a search for a name: the names to judge, the tree they form, what each one means, where it is free, why others were ruled out. The person says yes, maybe or no, and comments. Also: naming shortlist, name tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:Literata;font-weight:600;src:url(data:font/woff2;base64,{{font}}) format("woff2")}
+{{css}}</style>
+</head>
+<body>
+<header>
+<h1>{{heading}}</h1><span class="when">{{when}}</span>
+<div class="told" role="status" hidden><span></span><button type="button">{{copy}}</button></div>
+<details class="ask"><summary>{{brief}}<span class="count">{{count}}</span></summary><dl><dd class="small"><b>{{title}}</b><br>{{when}}</dd>{{facts}}{{notes}}</dl></details>
+<details class="out-menu"><summary>{{export}}</summary><div><button type="button" class="to-png">{{png}}</button><button type="button" class="to-pdf">{{pdf}}</button></div></details>
+<button type="button" class="theme"></button>
+</header>
+<main>
+<div class="tabs" role="tablist"></div>
+<div class="list"></div>
+<div class="split" role="separator" tabindex="0" aria-orientation="vertical"></div>
+<div class="wood-box"><div class="tree"></div></div>
+<article class="card" hidden></article>
+</main>
+<dialog><textarea readonly></textarea></dialog>
+<script type="text/plain" id="campaign">{{campaign}}</script>
+<script type="application/json" id="view">{{view}}</script>
+<script>{{js}}
+document.querySelectorAll("time").forEach(t => {
+  const d = new Date(t.dateTime), two = n => String(n).padStart(2, "0");
+  const part = { Y: d.getFullYear(), m: two(d.getMonth() + 1), d: two(d.getDate()), H: two(d.getHours()), M: two(d.getMinutes()) };
+  t.textContent = t.dataset.form.replace(/%(\w)/g, (_, k) => part[k]);
+});
+</script>
+</body>
+</html>
