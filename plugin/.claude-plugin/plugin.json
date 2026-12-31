@@ -1,0 +1,14 @@
+{
+  "name": "rfn1178",
+  "description": "Find a name for a project, a package, a domain or a brand, and check that it is free: domains, code hosts, registries, social accounts, companies and trade marks.",
+  "author": {
+    "name": "Bowler Hats"
+  },
+  "repository": "https://github.com/bowler-hats/RFN1178",
+  "license": "AGPL-3.0-only",
+  "keywords": [
+    "naming",
+    "domains",
+    "trademarks"
+  ]
+}

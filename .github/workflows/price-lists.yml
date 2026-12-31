@@ -1,0 +1,29 @@
+name: price-lists
+
+# Watches the public price lists the skill reads: fails when one is unreadable, cut short or no longer refreshed.
+# An outside clock may launch it through workflow_dispatch; no other trigger here: a run of another event would count
+# as the week's, and could hide a failure.
+on:
+  schedule:
+    - cron: "23 5 * * 1"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: price-lists
+  cancel-in-progress: false
+
+jobs:
+  watch:
+    name: Price lists
+    runs-on: ubuntu-26.04
+    timeout-minutes: 25 # above the script's own limit, 20 minutes
+    permissions:
+      contents: read # clone the repository
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Read each list with the skill's own code
+        run: python3 tools/price_lists.py

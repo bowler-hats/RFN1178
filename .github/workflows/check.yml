@@ -1,0 +1,62 @@
+# Check of this repository. Its `check` job, the one the organization's rulesets require, passes only when every job it
+# needs passed: `common`, the organization's common check (gitleaks on the whole history, actionlint, zizmor), and
+# `version`, the version the pull request carries, computed by changie (tools/pret.sh writes it), both called at a pinned
+# commit that Renovate advances; and `tests`, this repository's own checks. `check` always runs (`always()`) and
+# fails when a job it needs failed, was skipped or was cancelled: a skipped required check would count as passed.
+# Read-only token; no secret.
+name: check
+on:
+  pull_request:
+  merge_group:
+  push:
+    branches: [main]
+permissions: {}
+concurrency: # a newer push to a pull request stops the run it replaces; every other run has a group of its own
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+  cancel-in-progress: true
+jobs:
+  common:
+    uses: bowler-hats/.github/.github/workflows/common-check.yml@2a870a1023d2245a99e36e8499f9c44158aeb5a5 # v1.11.1
+    permissions:
+      contents: read
+  version:
+    uses: bowler-hats/.github/.github/workflows/version-check.yml@2a870a1023d2245a99e36e8499f9c44158aeb5a5 # v1.11.1
+    permissions:
+      contents: read
+  tests:
+    runs-on: ubuntu-24.04 # where the browser of the page tests is known to install
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - name: Install Playwright and its browser
+        run: |
+          pip install -r tests/requirements.txt
+          playwright install --with-deps --only-shell chromium
+      - name: Tests, page included, none skipped
+        run: python3 tools/tests.py
+  # Before/after of what is displayed: it informs and holds nothing, so check does not wait for it.
+  before-after:
+    if: ${{ github.event_name == 'pull_request' }}
+    uses: bowler-hats/.github/.github/workflows/before-after.yml@2a870a1023d2245a99e36e8499f9c44158aeb5a5 # v1.11.1
+    permissions:
+      contents: read
+    with:
+      settings: tests/before-after.mjs
+  check:
+    needs: [common, version, tests]
+    if: ${{ always() }}
+    runs-on: ubuntu-26.04
+    timeout-minutes: 5
+    permissions: {}
+    steps:
+      - name: Every job it needs passed
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'length > 0 and all(. == "success")' <<<"$RESULTS"

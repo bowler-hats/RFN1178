@@ -1,0 +1,17 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "github>bowler-hats/.github:renovate-config"
+  ],
+  "packageRules": [
+    {
+      "description": "Playwright follows the browser already present in Claude's cloud sessions, not its own releases: raised only on demand, from the dependency dashboard, a security fix aside. In a group of its own, or it would hold back the updates of the weekly group. It waits on the dashboard as renovate/playwright.",
+      "matchPackageNames": [
+        "playwright"
+      ],
+      "groupName": "playwright",
+      "dependencyDashboardApproval": true,
+      "automerge": false
+    }
+  ]
+}
