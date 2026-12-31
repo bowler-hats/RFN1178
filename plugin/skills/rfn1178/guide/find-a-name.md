@@ -15,7 +15,7 @@
 | | What it is | On a French page |
 |---|---|---|
 | 1 | **No**, **Maybe** or **Yes**: your opinion on a name | Non, Peut-être, Oui |
-| 2 | The card of the name you selected. **Second layer** is the meaning one discovers after the first; **Weak point**, what Claude itself holds against it | Double fond, Point faible |
+| 2 | The card of the name you selected. **Second layer** is the meaning one discovers after the first; **Weak point**, what Claude itself holds against it, and what some registers say of it | Double fond, Point faible |
 | 3 | **Comment**: the reason, which teaches more than the verdict | Commentaire |
 | 4 | **Pruned** or **Full**: show less or more of the tree, which tells where each name comes from | Élagué, Complet |
 | 5 | Names [ruled out](#why-a-name-is-ruled-out), and names in reserve: not fully checked yet, or no domain free. A yes or a maybe brings those back | Écartés d'office, En réserve |

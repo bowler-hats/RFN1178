@@ -18,13 +18,13 @@ Checking a name shows it to outside sites: for a secret project, [read this firs
 |---|---|---|
 | **taken** | taken (*pris*) | this very identifier is gone, or the domain is on sale above $200; for a trade mark, one that is the same or sounds the same in your field. Beside a dictionary, it only says that the word exists |
 | **used** | used by another (*porté par un autre*) | someone else carries the same name |
-| **close** | *(not shown, save some trade marks, under Weak point)* | to be read: a name that contains it or resembles it, or the same name where it may weigh less, such as a GitHub repository with few stars or a trade mark in another field. On GitHub, also the quick check's answer when it finds no followed repository of that name |
+| **close** | *(not shown, save some trade marks, under Weak point)* | to be read: a name that contains it or resembles it, or the same name where it may weigh less, such as a GitHub repository with few stars or a trade mark in another field. During a search, also what the quick check says when it finds no followed repository of that name on GitHub |
 | **free** | free (*libre*) | the source answered, and does not know the name. A domain may be on sale at a special price: the page does not say so, ask Claude |
 | **?** | not verified (*non vérifié*) | the site did not answer, cannot tell, or does not want programs reading it. **Never read it as “free”** |
 
 **The page does not show every trade mark or company found.** A trade mark can be the reason why a name is ruled out; under Weak point stand a French company of that name and, when trade marks can reject a name, a close French or US mark. Ask Claude for the rest.
 
-On GitHub, the quick check looks only for the repositories with ten stars or more. The full check looks for all of them, but for a very common name it reads only the hundred with the most stars.
+On GitHub, the quick check of the names of a search looks only for the repositories with ten stars or more. The full check, and the question about one name, look for all of them, but for a very common name they read only the hundred with the most stars.
 
 ## What a verdict means
 
