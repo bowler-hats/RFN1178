@@ -24,7 +24,7 @@ jobs:
     permissions:
       contents: read
   tests:
-    runs-on: ubuntu-24.04 # where the browser of the page tests is known to install
+    runs-on: ubuntu-26.04 # where the browser of the page tests is known to install
     timeout-minutes: 15
     permissions:
       contents: read
