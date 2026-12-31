@@ -42,7 +42,7 @@ def commands(guide):
 
 
 def words(guide):
-    seen = re.sub(r"<!--.*?-->", "", guide).lower()
+    seen = re.sub(r"<!--.*?-->", "", guide, flags=re.S).lower()
     for lang, t in json.loads(read(os.path.join(CODE, "board-text.json"))).items():
         for w in [t[k] for k in WORDS] + [t["js"][k] for k in BUTTONS] + [reason(t[k]) for k in REASONS]:
             if not re.search(rf"(?<!\w){re.escape(w.lower())}(?!\w)", seen):
