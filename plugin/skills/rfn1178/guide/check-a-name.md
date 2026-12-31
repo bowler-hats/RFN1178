@@ -10,8 +10,8 @@ Checking a name shows it to outside sites: for a secret project, [read this firs
 ## What a result means
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/results-dark.png">
-  <img src="pictures/results-light.png" width="540" alt="The card of a made-up name: taken on npm, used by another on GitHub, belljar.garden and bell-jar.garden free, PyPI not verified.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bowler-hats/RFN1178/main/docs/guide/results-dark.png">
+  <img src="https://raw.githubusercontent.com/bowler-hats/RFN1178/main/docs/guide/results-light.png" width="540" alt="The card of a made-up name: taken on npm, used by another on GitHub, belljar.garden and bell-jar.garden free, PyPI not verified.">
 </picture>
 
 | In the conversation | On the page | Meaning |

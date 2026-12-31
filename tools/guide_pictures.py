@@ -62,14 +62,14 @@ BADGES = """marks => { for (const [n, where, x, y] of marks) {
 PARTS = [(1, ".list .acts", -0.2, 0.5), (2, ".card h2", 2.4, 0.5), (3, ".card textarea", 0.9, 0.5), (4, "Pruned", -0.3, 0.5), (5, ".tabs .s-rest", 1.12, 0.5), (6, ".out-menu", 1.0, 1.35)]
 
 
-GUIDE = os.path.join("plugin", "skills", "rfn1178", "guide", "pictures")  # shipped with the skill: 256 colours keep them light
+GUIDE = os.path.join("docs", "guide")  # outside the skill, which names them by their address on GitHub: an installed copy stays light
 
 
 def shoot(page, name, scheme, folder=GUIDE, **more):
     page.mouse.move(0, 0)
     path = os.path.join(ROOT, folder, f"{name}-{scheme}.png")
     page.screenshot(path=path, **more)
-    Image.open(path).convert("RGB").quantize(256, dither=Image.Dither.NONE).save(path, optimize=True)
+    Image.open(path).convert("RGB").quantize(256, dither=Image.Dither.NONE).save(path, optimize=True)  # 256 colours keep them light
 
 
 def box(page, where):

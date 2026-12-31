@@ -9,8 +9,9 @@ import glob, hashlib, json, os, re, sys, urllib.parse
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKILL = os.path.join(ROOT, "plugin", "skills", "rfn1178")
 CODE, GUIDE = os.path.join(SKILL, "scripts"), os.path.join(SKILL, "guide")
-STAMP = os.path.join(GUIDE, "pictures", "taken-from.txt")
-OWN = "https://github.com/bowler-hats/RFN1178/blob/main/"  # how the guide names what is outside the skill
+STAMP = os.path.join(ROOT, "docs", "guide", "taken-from.txt")  # beside the pictures
+# how the guide names what is outside the skill: a page, and a picture
+OWN = ("https://github.com/bowler-hats/RFN1178/blob/main/", "https://raw.githubusercontent.com/bowler-hats/RFN1178/main/")
 # Words of the choice page that the guide explains, and the reasons a name is ruled out ("k_…": only what comes before the detail).
 WORDS = ("copy", "export", "comment", "second", "weak", "free", "taken", "used", "unknown")
 BUTTONS = ("v_no", "v_maybe", "v_yes", "v_accept", "pruned", "full")
@@ -60,8 +61,8 @@ def links(pages):
         text = re.sub(r"^```.*?^```", "", read(page), flags=re.M | re.S)
         for link in re.findall(r"\]\(([^)\s]+)\)", text) + re.findall(r'(?:src|srcset|href)="([^"]+)"', text):
             here, base = f"{os.path.relpath(page, ROOT)}: {link}", os.path.dirname(page)
-            if link.startswith(OWN):
-                link, base = link[len(OWN):], ROOT
+            if own := next((o for o in OWN if link.startswith(o)), ""):
+                link, base = link[len(own):], ROOT
             elif re.match(r"[a-z]+:", link):
                 continue
             elif page.startswith(GUIDE) and os.path.relpath(os.path.join(base, link.split("#")[0]), SKILL).startswith(".."):

@@ -8,8 +8,8 @@
 ## The page
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/the-page-dark.png">
-  <img src="pictures/the-page-light.png" width="100%" alt="The choice page, with six numbered parts explained in the table below.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bowler-hats/RFN1178/main/docs/guide/the-page-dark.png">
+  <img src="https://raw.githubusercontent.com/bowler-hats/RFN1178/main/docs/guide/the-page-light.png" width="100%" alt="The choice page, with six numbered parts explained in the table below.">
 </picture>
 
 | | What it is | On a French page |
@@ -26,8 +26,8 @@
 ## Why a name is ruled out
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="pictures/ruled-out-dark.png">
-  <img src="pictures/ruled-out-light.png" width="540" alt="The list of names ruled out: Nova, worn out; Potting, too close to another; Greenhouse, already carried in the same field; each with a Bring back button.">
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/bowler-hats/RFN1178/main/docs/guide/ruled-out-dark.png">
+  <img src="https://raw.githubusercontent.com/bowler-hats/RFN1178/main/docs/guide/ruled-out-light.png" width="540" alt="The list of names ruled out: Nova, worn out; Potting, too close to another; Greenhouse, already carried in the same field; each with a Bring back button.">
 </picture>
 
 **Bring back** (*Réintégrer*) overrules the check: the name returns to the others, or to the reserve until it is checked. A conflict found later sets it aside again. It is worth it if:
