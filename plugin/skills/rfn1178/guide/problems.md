@@ -6,7 +6,7 @@
 | What you see | What to do |
 |---|---|
 | nearly everything is `?` | [open the web to Claude](#open-the-web-on-claudeai), then start a new session |
-| a few `?` | open the link when there is one: X, YouTube, Telegram and VS Code are never read by the script. Otherwise ask Claude why. A site that refused for a while can be asked again later; an extension whose registry cannot be asked, or a trade mark register that needs an account, stays `?` |
+| a few `?` | open the link when there is one: X, YouTube, Telegram and VS Code are never read by the script. Otherwise ask Claude why. A site that refused for a while can be asked again later; a trade mark register that needs an account stays `?`, and so do some extensions whose registry cannot be asked |
 | the search stops after a minute or two | it works in short runs; ask Claude to go on, nothing is lost |
 | “not verified at its source” | Claude has not yet checked that meaning in a dictionary |
 | EU trade marks are not read | they need an INPI account, or a professional use: [why](https://github.com/bowler-hats/RFN1178/blob/main/docs/sites.md#sites-with-terms-of-their-own) |

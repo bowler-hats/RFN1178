@@ -25,8 +25,8 @@ Say so **before any check**, and ask for a full search: a quick â€œis it taken?â
 |---|---|
 | code hosts, package registries, social sites, registrars | no |
 | DNS resolvers, domain registries | **yes** |
-| company and trade mark registers, and the services that publish them | **yes**, unless you ask to ignore trade marks |
+| company and trade mark registers, and the services that publish them | **yes**, unless trade marks are ignored, as they are for a personal project |
 | web search | only if you agree: Claude asks first |
 | an online dictionary | the word, if Claude looks up its meaning: say no if that matters |
 
-**What is not asked stays unknown**: whether the name is free on GitHub, on npm or as an account, and whether a domain is on sale at a special price. The verdict does not remind you of it. Look yourself once the name may be seen.
+**What is not asked stays unknown**: whether the name is free on GitHub, on npm or as an account, and, for most extensions, whether a domain is on sale at a special price. The verdict does not remind you of it. Look yourself once the name may be seen.

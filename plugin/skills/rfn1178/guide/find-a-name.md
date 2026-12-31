@@ -40,7 +40,7 @@
 | identical or same-sounding trade mark | marque identique ou de même son | you accept that risk |
 | unusable form | forme inutilisable | never, and it has no such button: without a letter or a digit, it can have neither address nor package |
 
-To change your mind on a name you turned down, press Maybe or Yes on it, under **no** (*non*). If a check rules it out too, it offers Bring back instead.
+To change your mind on a name you turned down, press Maybe or Yes on it, under **no** (*non*). If a check rules it out too, it offers Bring back instead, and may be under **ruled out** (*écartés d'office*).
 
 ## What you can ask for
 
