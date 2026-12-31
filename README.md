@@ -21,14 +21,26 @@ Ask in your own words, in English or in French:
 
 ## Install it
 
+It needs Python 3.9 or later and nothing else: no package, no account, no key. The checks need an open network; without it, a name is marked `?`, never “free”.
+
+It comes from the [catalog of Bowler Hats plugins](https://github.com/bowler-hats/bowler-hats-plugins), which follows each published version.
+
+- **In Claude Code**:
+  ```
+  /plugin marketplace add bowler-hats/bowler-hats-plugins
+  /plugin install rfn1178@bowler-hats-plugins
+  ```
+  To get updates automatically, turn on automatic updates for this marketplace (`/plugin`, Marketplaces); otherwise, run `/plugin marketplace update bowler-hats-plugins`.
+- **On claude.ai**: on the Plugins page, **Add > Add marketplace**, enter `bowler-hats/bowler-hats-plugins`, then install the plugin. To get updates automatically, turn on **Sync automatically**; otherwise, select **Check for updates**.
+
+Without the catalog, as a skill to replace by hand at each version:
+
 1. Make the archive:
    ```bash
    git clone --depth 1 https://github.com/bowler-hats/RFN1178
    git -C RFN1178 archive --prefix=rfn1178/ -o ../rfn1178.zip HEAD:plugin/skills/rfn1178
    ```
 2. In the Claude app, [upload it as a skill](https://claude.com/docs/skills/how-to). In Claude Code, unzip it in `~/.claude/skills/`.
-
-It needs Python 3.9 or later and nothing else: no package, no account, no key. The checks need an open network; without it, a name is marked `?`, never “free”.
 
 ## Where is my page of tastes?
 

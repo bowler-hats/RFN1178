@@ -19,7 +19,7 @@ except ImportError:  # Windows
             except OSError:  # gives up after ten seconds: ask again
                 continue
 
-AGENT = "Mozilla/5.0 (compatible; name-checker/2.0; occasional availability check)"
+AGENT = "Mozilla/5.0 (compatible; name-checker/2.0; +https://github.com/bowler-hats/RFN1178)"
 TOKEN = os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")
 GH = [None]  # None: not looked for yet; else whether the gh program is signed in
 
