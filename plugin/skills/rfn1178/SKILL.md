@@ -20,6 +20,7 @@ Run `python3 ${CLAUDE_SKILL_DIR}/scripts/names.py` (beside this file: `scripts/n
 
 - Only one question, "is X taken?": `quick NAME --tlds … --channels …`, then a web search for homonyms. Add `--markets EU,US --classes 9,42` when trade marks matter, and `--professional` if the person acts as a business. Stop there.
 - Renaming: `rename OLD` lists what carries the old name. Show it, with the effort each line asks, then follow the steps below. The renaming itself is another piece of work, on the person's word.
+- A question on how to use this skill ("how do I take up a search again?", "what does *close* mean?"): answer from the `guide/` folder, beside this file, in the person's language: its `README.md` says which page. Do not start a search.
 
 ## 1. Brief and taste
 

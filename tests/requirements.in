@@ -1,3 +1,5 @@
-# For the page tests only: the skill itself needs the standard library alone.
+# For the page tests and the pictures of the guide only: the skill itself needs the standard library alone.
 # Same version as the browser already present in Claude's cloud sessions.
 playwright==1.63.0
+# Lightens the pictures of tools/guide_pictures.py; no test uses it.
+pillow==13.0.0
