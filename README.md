@@ -21,6 +21,17 @@ Ask in your own words, in English or in French:
 
 ## Install it
 
+It comes from the [catalog of Bowler Hats plugins](https://github.com/bowler-hats/bowler-hats-plugins), which follows each published version.
+
+- **In Claude Code**:
+  ```
+  /plugin marketplace add bowler-hats/bowler-hats-plugins
+  /plugin install rfn1178@bowler-hats-plugins
+  ```
+- **On claude.ai**: on the Plugins page, **Add > Add marketplace**, enter `bowler-hats/bowler-hats-plugins`, then install the plugin. Turn on **Sync automatically** to receive the updates.
+
+Without the catalog, as a skill that does not update itself:
+
 1. Make the archive:
    ```bash
    git clone --depth 1 https://github.com/bowler-hats/RFN1178
