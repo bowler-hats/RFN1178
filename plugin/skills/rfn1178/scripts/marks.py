@@ -2,17 +2,29 @@
 import datetime, difflib, functools, html, html.entities, http.client, json, os, re, subprocess, sys, threading, urllib.error, urllib.request
 import net
 from domains import TAKEN, CLOSE, FREE, UNKNOWN
-from wording import alike, alike_in_french, flat
+from wording import alike, alike_in_french, flat, strip_accents
 
 MARKMESH, COVERAGE = "https://markmesh.com/mcp", "https://api.markmesh.com/v1/coverage"
 INPI, KEYCHAIN = ["https://api-gateway.inpi.fr"], "rfn1178-inpi"
-DEAD = re.compile(r"abandon|refus|reject|expir|cancel|withdr|invalid|revok|surrend|laps|ended|dead|remov|annul|renonc|retir|radi|déchu|irrecev|inscrite au registre des marques expir", re.I)
+# A mark is over when its status says so in these words alone, in the registers' English or in INPI's French (its list: DocTech_Marques, section 7.1); accents are taken off first.
+OVER = re.compile(r"abandon(?:ed|nee?)|(?:refus|reject)ed|refusee?|rejetee?|expir(?:ed|ee?s?)|cancell?ed|withdrawn|retiree?|invalid(?:ated|ee?)?|revoked|surrendered|lapsed|ended|dead|removed|annulee?|radiee?|dechue?|irrecevable")
+BESIDE = set("the a trade mark trademark registration application totally from register by owner applicant holder "
+             "demande marque marques enregistrement totalement inscrite au registre des".split())
+GIVEN_UP = re.compile(r"(?:marque ayant fait l objet d une? )?(?:retrait total|renonciation totale)")
 # USPTO status codes of dead marks, from the office's own table (read on 2026-12-22); any other code is taken for a living mark.
 US_DEAD = {*range(400, 407), 411, 412, *range(414, 418), *range(600, 611), 612, 614, 618, 626, 632, *range(709, 715), 781, 782, 783, 900, 901, 968}
 TOO_OLD = "too old to prove a name free"
 MISSING = "one reader could not tell"
 RESERVED = "MarkMesh not asked: its terms reserve it to professional use"
 OLDEST = 200  # days: an older copy may still show a conflict, but no longer proves there is none
+
+
+def in_force(status):
+    """A status nobody foresaw counts as in force: a false alarm is read by a person, a false "free" by nobody.
+    So "Suspended", "Invalidity proceeding pending" (WIPO ST.66), "Opposition rejected" or "Cancelled (class 9)" do: one word that is not in these lists is enough."""
+    words = re.findall(r"[^\W_]+", strip_accents(status or "").casefold())
+    over = {w for w in words if OVER.fullmatch(w)}
+    return not (over and set(words) - over <= BESIDE or GIVEN_UP.fullmatch(" ".join(words)))
 
 
 def weigh(n, rows, classes, complete=True):
@@ -70,7 +82,7 @@ def markmesh(n, office, classes):
         return UNKNOWN, "register not readable without an account"
     r = _ask(n, office)
     try:
-        rows = [(html.unescape(x["mark_text"] or ""), [int(c) for c in x.get("nice_classes") or []], not DEAD.search(x["status"] or "")) for x in r["results"]]
+        rows = [(html.unescape(x["mark_text"] or ""), [int(c) for c in x.get("nice_classes") or []], in_force(x["status"])) for x in r["results"]]
         hidden = r["total"] > len(rows) and rows and flat(rows[-1][0]) == flat(n)  # ten shown, and the next may be identical too
     except (KeyError, TypeError, ValueError):
         return UNKNOWN, "no answer"
@@ -231,7 +243,7 @@ def _read(n, offices, classes):
         f = {k: [_plain(v) for v in re.findall(r"<value>(.*?)</value>", body, re.S)] for k, body in re.findall(r'<field name="(\w+)">(.*?)</field>', r, re.S)}
         cls = [int(c) for v in f.get("ClassNumber", []) for c in re.findall(r"\d+", v)]
         home = offices[0] if len(offices) == 1 else HOMES.get("".join(f.get("ukey", [])).split("|")[0])
-        rows.append((home, " ".join(f.get("Mark", [])), cls, not DEAD.search(" ".join(f.get("MarkCurrentStatusCode", [])))))
+        rows.append((home, " ".join(f.get("Mark", [])), cls, in_force(" ".join(f.get("MarkCurrentStatusCode", [])))))
     return int(count[1]), rows
 
 

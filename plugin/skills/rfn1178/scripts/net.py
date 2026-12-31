@@ -1,5 +1,5 @@
 """Network layer: pacing per host, time budget, cache, untrusted text. Standard library only."""
-import gzip, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
+import gzip, http.client, json, os, re, shutil, subprocess, sys, tempfile, threading, time, unicodedata
 import urllib.error, urllib.parse, urllib.request
 
 try:
@@ -41,6 +41,7 @@ PACE = {
 }
 DEFAULT_PACE = (60, 60, .34)
 LONGEST_REST_WAITED = 20  # a host asking for more is left alone: its checks answer "?"
+BREATH = 2  # seconds before a second try, after a failure that is no refusal
 DEADLINE = [float("inf")]
 USED = {}  # host: [calls of this run, when the last one was allowed to leave]
 _lock = threading.Lock()
@@ -107,16 +108,29 @@ def gh_ready():
 
 
 def through_gh(url):
-    """(status, body, Retry-After) of a read made by gh itself: its rights are often wide, so they stay with it."""
+    """(status, body, headers) of a read made by gh itself: its rights are often wide, so they stay with it."""
     try:
         out = subprocess.run(["gh", "api", "--include", "--method", "GET", "--hostname", "github.com", url.split("api.github.com/", 1)[1]],
                              stdin=subprocess.DEVNULL, capture_output=True, timeout=30).stdout
     except (OSError, subprocess.SubprocessError):
-        return 0, b"", ""
+        return 0, b"", {}
     head, _, body = out.replace(b"\r\n", b"\n").partition(b"\n\n")
     status = re.match(rb"HTTP/\S+ (\d{3})", head)
-    said = re.search(rb"(?im)^retry-after: *(\d+)", head)
-    return int(status[1]) if status else 0, body, said[1].decode() if said else ""
+    said = {k.strip().title(): v.strip() for k, _, v in (l.partition(":") for l in head.decode("utf-8", "replace").splitlines()[1:])}
+    return int(status[1]) if status else 0, body, said
+
+
+def told_to_wait(host, status, headers, body=b""):
+    """Seconds a refusal asks us to stay away, or None when it is no limit. GitHub says so with a 403 as well as a 429
+    (docs.github.com, "Rate limits for the REST API"); a 403 that names no limit is a refusal for good."""
+    after, github = headers.get("Retry-After") or "", host == "api.github.com"
+    spent = github and headers.get("X-Ratelimit-Remaining") == "0"
+    if status != 429 and not (status == 403 and (after or spent or github and b"rate limit" in body.lower())):
+        return None
+    if after.isdigit():
+        return int(after)
+    reset = headers.get("X-Ratelimit-Reset") or ""
+    return max(1, int(reset) - int(time.time()) + 1) if spent and reset.isdigit() else 60
 
 
 def wait_turn(host):
@@ -161,6 +175,14 @@ def rest(host, seconds):
     print(f"! {host} is left alone for {seconds:.0f} s; until then another source answers, or '?'", file=sys.stderr, flush=True)
 
 
+def _said(error):
+    """The beginning of the page that comes with a refusal, or nothing."""
+    try:
+        return error.read(2000)
+    except (OSError, http.client.HTTPException):
+        return b""
+
+
 def fetch(url, data=None, headers=None, timeout=20, tries=2):
     """(status, bytes). 0: no answer. 429: limit reached or host resting. Raises OutOfTime."""
     host, status = urllib.parse.urlsplit(url).netloc, 0
@@ -174,8 +196,8 @@ def fetch(url, data=None, headers=None, timeout=20, tries=2):
             req.add_unredirected_header("Authorization", f"Bearer {TOKEN}")  # never follows a redirection
         if host == "api.github.com" and not TOKEN and data is None and gh_ready():
             status, body, said = through_gh(url)
-            if status == 429:
-                rest(host, int(said or 60))
+            if (pause := told_to_wait(host, status, said, body)) is not None:
+                rest(host, pause)
                 return 429, b""
             if status not in (0, 401):
                 return status, body if status == 200 else b""
@@ -186,9 +208,7 @@ def fetch(url, data=None, headers=None, timeout=20, tries=2):
                 return r.status, gzip.decompress(body) if r.headers.get("Content-Encoding") == "gzip" else body
         except urllib.error.HTTPError as e:
             status = e.code
-            if status == 429:
-                said = e.headers.get("Retry-After") or ""
-                pause = int(said) if said.isdigit() else 60
+            if (pause := told_to_wait(host, status, e.headers, _said(e) if host == "api.github.com" else b"")) is not None:
                 if pause > LONGEST_REST_WAITED or attempt == tries - 1 or time.time() + pause > DEADLINE[0]:
                     rest(host, pause)
                     return 429, b""
@@ -199,7 +219,7 @@ def fetch(url, data=None, headers=None, timeout=20, tries=2):
         except Exception:
             status = 0
         if attempt < tries - 1:
-            time.sleep(2)
+            time.sleep(BREATH)
     return status, b""
 
 
