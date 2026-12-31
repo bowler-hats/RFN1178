@@ -37,21 +37,21 @@ for name, surface, second, weak, parent, opinion, npm in NAMES:
     one.pop("reaction", None)
     if opinion:
         one["reaction"] = opinion
+    else:  # as a name is first presented: neither its second layer nor the same name elsewhere has been looked for
+        one.update(source="", homonym=None)
     search["names"][flat(name)] = one
-# what the "ruled out" list shows, one name a reason, the reasons of the form given by the script itself; and one card where every kind of result is found
+# what the "ruled out" list shows, one name a reason, judged by the script itself; and one card where every kind of result is found
 search["brief"]["neighbours"] = ["Pottings", "Garden Log", "Sprout Book"]
-LONG = "The Little Notebook That Follows Every Plant From Seed To Pot And Back"
 for name, change in [
     ("Nova", {}),
     ("Potting", {}),
     ("Greenhouse", {"homonym": {"verdict": "same-field", "evidence": "another plant diary", "near": ""}}),
-    (LONG, {}),
 ]:
     blocked = review(name, search["brief"]["neighbours"])["blocked"]
     if not blocked and not change:
         sys.exit(f"{name} is no longer ruled out: the picture would show a reason that the script does not give")
     search["names"][flat(name)] = dict(search["names"]["windowsill"], name=name, blocked=blocked, **change)
-search["names"]["belljar"].update(screen={"belljar.garden": FREE, "github-repos": ["used", "https://example.org", 1], "npm": TAKEN, "pypi": ["?", "", 1]})
+search["names"]["belljar"].update(screen={"belljar.garden": FREE, "bell-jar.garden": FREE, "github-repos": ["used", "https://example.org", 1], "npm": TAKEN, "pypi": ["?", "", 1]})
 from PIL import Image  # noqa: E402
 from playwright.sync_api import sync_playwright  # noqa: E402
 
@@ -95,7 +95,7 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
         page = opened(search)
         shoot(page, "results", scheme, **box(page, ".card"))
         page.click(".tabs .s-out")
-        shoot(page, "ruled-out", scheme, clip={"x": 0, "y": 40, "width": 540, "height": 340})
+        shoot(page, "ruled-out", scheme, clip={"x": 0, "y": 40, "width": 540, "height": 280})
     browser.close()
 with open(guide_covers.STAMP, "w", encoding="utf-8") as f:  # guide_covers.py compares: the page may change, not in silence
     f.write(guide_covers.stamp() + "\n")

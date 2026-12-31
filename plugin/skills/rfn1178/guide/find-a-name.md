@@ -27,10 +27,10 @@
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/ruled-out-dark.png">
-  <img src="pictures/ruled-out-light.png" width="540" alt="The list of names ruled out: Nova, worn out; Potting, too close to another; Greenhouse, already carried in the same field; a very long name, unusable form, the only one without a Bring back button.">
+  <img src="pictures/ruled-out-light.png" width="540" alt="The list of names ruled out: Nova, worn out; Potting, too close to another; Greenhouse, already carried in the same field; each with a Bring back button.">
 </picture>
 
-**Bring back** (*Réintégrer*) overrules the check, and the name returns to the others. It is worth it if:
+**Bring back** (*Réintégrer*) overrules the check: the name returns to the others, or to the reserve until it is checked. A conflict found later sets it aside again. It is worth it if:
 
 | Reason | In French | Bring it back if |
 |---|---|---|
@@ -38,9 +38,9 @@
 | too close to another | trop proche d'un autre | you accept the resemblance |
 | already carried in the same field | déjà porté dans le même domaine | you accept to live beside the other |
 | identical or same-sounding trade mark | marque identique ou de même son | you accept that risk |
-| unusable form | forme inutilisable | never: it is too long for an address, or holds neither letter nor digit |
+| unusable form | forme inutilisable | never, and it has no such button: without a letter or a digit, it can have neither address nor package |
 
-A name you turned down yourself is not here but under **no** (*non*): press Maybe or Yes there, or Bring back if a check rules it out too.
+To change your mind on a name you turned down, press Maybe or Yes on it, under **no** (*non*). If a check rules it out too, it offers Bring back instead.
 
 ## What you can ask for
 

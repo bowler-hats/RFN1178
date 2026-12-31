@@ -5,20 +5,24 @@
 
 Say the name and where you would use it: “Is *lantern* taken, as a package and as a .dev?” Add “with trade marks, in the EU and the US” if they matter. Claude also searches the web for others who carry the name in your field, and gives the address of the registers it cannot read.
 
+Checking a name shows it to outside sites: for a secret project, [read this first](tastes-and-secrets.md#keep-a-project-secret).
+
 ## What a result means
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="pictures/results-dark.png">
-  <img src="pictures/results-light.png" width="540" alt="The card of a made-up name: taken on npm, used by another on GitHub, belljar.garden free, PyPI not verified.">
+  <img src="pictures/results-light.png" width="540" alt="The card of a made-up name: taken on npm, used by another on GitHub, belljar.garden and bell-jar.garden free, PyPI not verified.">
 </picture>
 
 | In the conversation | On the page | Meaning |
 |---|---|---|
-| **taken** | taken (*pris*) | this very identifier is gone, or the domain is on sale above $200; for a trade mark, one that is the same or sounds the same in your field |
+| **taken** | taken (*pris*) | this very identifier is gone, or the domain is on sale above $200; for a trade mark, one that is the same or sounds the same in your field. Beside a dictionary, it only says that the word exists |
 | **used** | used by another (*porté par un autre*) | someone else carries the same name |
-| **close** | *(only said)* | another name contains it or resembles it: to be read |
-| **free** | free (*libre*) | the source answered, and does not know the name. For a domain, read the reason: it may be on sale at a special price. On GitHub, the quick check of a search only looks at repositories with ten stars or more; the full check looks at all of them |
-| **?** | not verified (*non vérifié*) | the site did not answer, or does not want programs reading it. **Never read it as “free”** |
+| **close** | *(not shown, save some trade marks, under Weak point)* | to be read: a name that contains it or resembles it, or the same name where it may weigh less, such as a GitHub repository with few stars or a trade mark in another field |
+| **free** | free (*libre*) | the source answered, and does not know the name. A domain may be on sale at a special price: the page does not say so, ask Claude |
+| **?** | not verified (*non vérifié*) | the site did not answer, cannot tell, or does not want programs reading it. **Never read it as “free”** |
+
+During a search, the quick check reads only the GitHub repositories with ten stars or more. The full check reads them all.
 
 ## What a verdict means
 
@@ -27,8 +31,10 @@ After the full check, each finalist gets one:
 | Verdict | Meaning |
 |---|---|
 | 🔴 **STOP** | someone carries the name in your field or, if trade marks can reject a name, an identical or same-sounding one is registered there |
-| 🟠 **WITH RESERVES** | **read the list that follows before choosing.** It can be light (a site that did not answer) or heavy: a package already taken, no chosen domain free, someone whose name sounds close or, if trade marks can reject a name, a similar one |
-| 🟢 **NOTHING FOUND AGAINST IT** | every check you asked for was made, and none found a reason to stop. **Read the detail all the same**: a company of that name, a package whose name only resembles it, one chosen domain already taken or, if trade marks cannot reject a name, a similar one does not change this verdict |
+| 🟠 **WITH RESERVES** | **read the list that follows before choosing.** It can be light (a site that did not answer) or heavy: a package already taken, no chosen domain free, someone whose name sounds close, an identical trade mark when trade marks cannot reject a name, a close one when they can |
+| 🟢 **NOTHING FOUND AGAINST IT** | every site asked has answered, and none gave a reason to stop. **Read the detail all the same**: a company of that name, a package whose name only resembles it, one chosen domain already taken, or a close trade mark when trade marks cannot reject a name, does not change this verdict |
+
+**A verdict covers only what was asked.** By default, trade marks are not searched for a personal project; for a secret one, [most sites are never asked](tastes-and-secrets.md#keep-a-project-secret), and the verdict does not say so.
 
 ## Compare the price of a domain
 <!-- covers: prices -->

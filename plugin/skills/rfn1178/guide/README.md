@@ -8,6 +8,8 @@ You talk to Claude in your own words, in your language. You can also ask it how 
 | [take up a search again](come-back-or-rename.md#take-up-a-search-again) | “Let us go on with the search for a name.” |
 | [rename something](come-back-or-rename.md#rename-something) | “I want to rename this tool. What carries the old name?” |
 | [check one name](check-a-name.md) | “Is *lantern* taken, as a package and as a .dev?” |
+| [understand a result or a verdict](check-a-name.md#what-a-result-means) | “What does *close* mean?” |
+| [send my opinions](find-a-name.md#the-page), or [bring back a name](find-a-name.md#why-a-name-is-ruled-out) | “I have judged the names, now what?” |
 | [compare the price of a domain](check-a-name.md#compare-the-price-of-a-domain) | “What does lantern.dev cost, renewal included?” |
 | [see or change my tastes](tastes-and-secrets.md) | “Show me my naming preferences, from the rfn1178 skill.” |
 | [keep a project secret](tastes-and-secrets.md#keep-a-project-secret) | “This project is secret. Find it a name.” |

@@ -23,7 +23,7 @@ def read(path):
 
 
 def stamp():
-    """What the pictures were taken from: every file of the page."""
+    """What the pictures were taken from: the files that draw the page (export.js and the font are left out: no picture shows an export)."""
     return hashlib.sha256("".join(read(p) for p in sorted(glob.glob(os.path.join(CODE, "board*")))).encode()).hexdigest()[:16]
 
 
