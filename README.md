@@ -30,8 +30,8 @@ It comes from the [catalog of Bowler Hats plugins](https://github.com/bowler-hat
   /plugin marketplace add bowler-hats/bowler-hats-plugins
   /plugin install rfn1178@bowler-hats-plugins
   ```
-  To receive the updates by themselves, turn on automatic updates for this marketplace (`/plugin`, Marketplaces); otherwise, run `/plugin marketplace update bowler-hats-plugins`.
-- **On claude.ai**: on the Plugins page, **Add > Add marketplace**, enter `bowler-hats/bowler-hats-plugins`, then install the plugin. Turn on **Sync automatically** to receive the updates.
+  To get updates automatically, turn on automatic updates for this marketplace (`/plugin`, Marketplaces); otherwise, run `/plugin marketplace update bowler-hats-plugins`.
+- **On claude.ai**: on the Plugins page, **Add > Add marketplace**, enter `bowler-hats/bowler-hats-plugins`, then install the plugin. To get updates automatically, turn on **Sync automatically**; otherwise, select **Check for updates**.
 
 Without the catalog, as a skill to replace by hand at each version:
 
