@@ -1,6 +1,7 @@
 """Takes the pictures of the README and of the user guide from the real choice page, on a made-up search: light and dark. All show the same search, so that no two pictures contradict each other.
 Run it again when the page changes; nothing is drawn by hand. No network, no account.
 Needs what the page tests need (tests/requirements.txt); CHROMIUM names another browser program."""
+import glob
 import hashlib
 import os
 import sys
@@ -54,7 +55,7 @@ BADGES = """marks => { for (const [n, where, x, y] of marks) {
   const at = document.querySelector(where) || [...document.querySelectorAll("button")].find(e => e.textContent === where), r = at.getBoundingClientRect(), b = document.createElement("b"); b.textContent = n;
   b.style.cssText = `position:fixed;z-index:99;left:${r.left + r.width * x - 13}px;top:${r.top + r.height * y - 13}px;width:26px;height:26px;border-radius:50%;` +
     "background:#b3261e;color:#fff;font:700 15px/26px system-ui;text-align:center;box-shadow:0 0 0 2px #fff"; document.body.append(b); } }"""
-PARTS = [(1, ".list .acts", -0.2, 0.5), (2, ".card h2", 2.4, 0.5), (3, ".card textarea", 0.9, 0.5), (4, "Pruned", -0.3, 0.5), (5, ".tabs .s-rest", 1.12, 0.5), (6, ".out-menu", 0.5, 1.3)]
+PARTS = [(1, ".list .acts", -0.2, 0.5), (2, ".card h2", 2.4, 0.5), (3, ".card textarea", 0.9, 0.5), (4, "Pruned", -0.3, 0.5), (5, ".tabs .s-rest", 1.12, 0.5), (6, ".out-menu", 1.0, 1.35)]
 
 
 GUIDE = os.path.join("plugin", "skills", "rfn1178", "guide", "pictures")  # shipped with the skill: 256 colours keep them light
@@ -92,6 +93,6 @@ with tempfile.TemporaryDirectory() as folder, sync_playwright() as p:
         page.click(".tabs .s-out")
         shoot(page, "ruled-out", scheme, clip={"x": 0, "y": 40, "width": 540, "height": 330})
     browser.close()
-stamp = "".join(open(os.path.join(ROOT, "plugin", "skills", "rfn1178", "scripts", f), encoding="utf-8").read() for f in ("board.html", "board.css", "board.js", "board-text.json"))
+stamp = "".join(open(p, encoding="utf-8").read() for p in sorted(glob.glob(os.path.join(ROOT, "plugin", "skills", "rfn1178", "scripts", "board*"))))
 with open(os.path.join(ROOT, GUIDE, "taken-from.txt"), "w", encoding="utf-8") as f:  # guide_covers.py compares: the page may change, not in silence
     f.write(hashlib.sha256(stamp.encode()).hexdigest()[:16] + "\n")

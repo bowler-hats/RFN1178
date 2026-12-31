@@ -12,7 +12,7 @@ covered = set(" ".join(re.findall(r"<!-- covers: (.*?) -->", guide)).split())
 missing = [f"{lang}: {w}" for lang, t in texts.items() for w in
            [t[k] for k in ("copy", "export", "comment", "second", "weak", "free", "taken", "used", "unknown")] + [t["js"][k] for k in ("v_no", "v_maybe", "v_yes", "v_accept", "pruned", "full")]
            + [t["js"]["v_accept"]] + [t["k_" + k].split(":")[0].split(" : ")[0].split("{")[0].removesuffix("de ").strip().lower() for k in ("worn", "neighbour", "form", "field", "mark")] if not re.search(rf"(?<!\w){re.escape(w.lower())}(?!\w)", seen)]
-stamp = hashlib.sha256("".join(read(CODE, f) for f in ("board.html", "board.css", "board.js", "board-text.json")).encode()).hexdigest()[:16]
+stamp = hashlib.sha256("".join(read(CODE, f) for f in sorted(os.path.basename(p) for p in glob.glob(os.path.join(CODE, "board*")))).encode()).hexdigest()[:16]
 taken = read(ROOT, "plugin/skills/rfn1178/guide/pictures/taken-from.txt").strip()
 old = stamp != taken and "the page changed since the pictures were taken: run tools/guide_pictures.py"
 print(f"{len(commands)} commands; without a place: {sorted(commands - covered) or 'none'}; gone: {sorted(covered - commands) or 'none'}; words of the page missing: {missing or 'none'}; pictures: {old or 'up to date'}")

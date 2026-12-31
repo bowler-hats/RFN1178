@@ -27,8 +27,8 @@ After the full check, each finalist gets one:
 | Verdict | Meaning |
 |---|---|
 | 🔴 **STOP** | someone carries the name in your field or, if trade marks can reject a name, an identical or same-sounding one is registered there |
-| 🟠 **WITH RESERVES** | **read the list that follows before choosing.** It can be light (a site that did not answer) or heavy: a package already taken, no chosen domain free, a similar trade mark |
-| 🟢 **NOTHING FOUND AGAINST IT** | every check you asked for was made, and none found a reason to stop. **Read the detail all the same**: a company of that name, a similar name, or one chosen domain already taken does not change this verdict |
+| 🟠 **WITH RESERVES** | **read the list that follows before choosing.** It can be light (a site that did not answer) or heavy: a package already taken, no chosen domain free, a similar trade mark, someone whose name sounds close |
+| 🟢 **NOTHING FOUND AGAINST IT** | every check you asked for was made, and none found a reason to stop. **Read the detail all the same**: a company of that name, a package whose name only resembles it, or one chosen domain already taken does not change this verdict |
 
 ## Compare the price of a domain
 <!-- covers: prices -->
@@ -39,6 +39,6 @@ After the full check, each finalist gets one:
 |---|---|---|
 | a made-up extension | €9 | **€32** |
 
-You get the prices of OVH, Cloudflare and Porkbun, and what it costs to recover a lapsed name when that is published. Name the registrars you use: those without a public price list, such as Gandi or Infomaniak, come as a link. OVH's prices are those of France unless you name another country; Cloudflare's come through a copy made by a third party.
+You get the prices of OVH, Cloudflare and Porkbun, and what it costs to recover a lapsed name when that is published. Name the registrars you use: those without a public price list, such as Gandi or Infomaniak, come as a link. OVH's prices are those of France unless you name another country, before tax, with tax in brackets; the lists in dollars do not say what tax is added. Cloudflare's come through a copy made by a third party.
 
 These are the prices of the extension. A “premium” name costs more: checking that name sometimes shows it, the registrar's basket always does.
