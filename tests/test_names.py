@@ -8,7 +8,8 @@ import alone  # before the scripts, which read the environment as they load
 import board, domains, marks, names, net, prefs, registrars, sources, wording
 
 SEEN = []
-TARIFFS = registrars.tariffs
+TARIFFS, BREATH = registrars.tariffs, net.BREATH
+net.BREATH = 0  # the pause before a second try has its own test
 with open(prefs.TEMPLATE, encoding="utf-8") as model:
     TEMPLATE = model.read()
 
@@ -18,6 +19,12 @@ class Site(http.server.BaseHTTPRequestHandler):
         SEEN.append((self.path, self.headers.get("Authorization")))
         if self.path.startswith("/limit"):
             self.send_response(429); self.send_header("Retry-After", "3600"); self.end_headers()
+        elif self.path.startswith("/closed"):
+            self.send_response(403); self.send_header("Retry-After", "3600"); self.end_headers()
+        elif self.path.startswith("/secondary"):
+            self.send_response(403); self.end_headers(); self.wfile.write(b'{"message": "You have exceeded a secondary rate limit"}')
+        elif self.path.startswith("/busy"):
+            self.send_response(503); self.end_headers()
         elif self.path.startswith("/move"):
             self.send_response(302); self.send_header("Location", f"http://localhost:{self.server.server_port}/landed"); self.end_headers()
         elif self.path.startswith("/blocked"):
@@ -154,6 +161,94 @@ class Network(Base):
         self.with_gh([b"HTTP/2.0 429 Too Many\r\nRetry-After: 900\r\n\r\n"])
         with contextlib.redirect_stderr(io.StringIO()):
             self.assertEqual([net.fetch("https://api.github.com/search")[0] for _ in range(2)], [429, 429])
+
+    def test_a_limit_that_github_tells_with_a_403_is_obeyed(self):
+        soon = int(time.time()) + 900
+        for head, body, least in ((b"Retry-After: 900\r\n", b"{}", 890), (b"X-Ratelimit-Remaining: 0\r\nX-Ratelimit-Reset: %d\r\n" % soon, b"{}", 890),
+                                  (b"X-Ratelimit-Remaining: 7\r\n", b'{"message": "You have exceeded a secondary rate limit"}', 59)):
+            os.path.exists(state := os.path.join(net.cache_dir(), "pacing.json")) and os.remove(state)
+            asked = self.with_gh([b"HTTP/2.0 403 Forbidden\r\n" + head + b"\r\n" + body])
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual([net.fetch("https://api.github.com/search")[0] for _ in range(2)], [429, 429])
+            self.assertEqual(sum(c[1] == "api" for c, _ in asked), 1)
+            with open(state) as f:
+                self.assertGreater(json.load(f)["api.github.com"]["rest"], time.time() + least)  # read less than a second later
+
+    def test_that_403_is_obeyed_without_an_account(self):
+        opener = net.urllib.request.urlopen
+        net.urllib.request.urlopen = lambda req, timeout=None: opener(BASE + "/secondary")
+        try:
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertEqual([net.fetch("https://api.github.com/search")[0] for _ in range(2)], [429, 429])
+        finally:
+            net.urllib.request.urlopen = opener
+        self.assertEqual(sum(p == "/secondary" for p, _ in SEEN), 1)
+
+    def test_a_403_that_names_no_limit_stays_a_refusal(self):
+        self.with_gh([b"HTTP/2.0 403 Forbidden\r\nX-Ratelimit-Remaining: 7\r\n\r\n{}"] * 2)
+        self.assertEqual([net.fetch("https://api.github.com/search")[0] for _ in range(2)], [403, 403])
+        self.assertIsNone(net.told_to_wait("example.org", 403, {"X-Ratelimit-Remaining": "0"}, b"rate limit"))  # those words are GitHub's
+
+    def test_a_site_that_says_stop_with_a_403_is_left_alone(self):
+        with contextlib.redirect_stderr(io.StringIO()):
+            self.assertEqual([net.fetch(BASE + "/closed")[0] for _ in range(3)], [429] * 3)
+        self.assertEqual(sum(p == "/closed" for p, _ in SEEN), 1)
+
+    def test_a_second_try_waits(self):
+        waited, old = [], (net.time.sleep, net.BREATH)
+        net.time.sleep, net.BREATH = waited.append, BREATH
+        try:
+            self.assertEqual(net.fetch(BASE + "/busy")[0], 503)
+        finally:
+            net.time.sleep, net.BREATH = old
+        self.assertEqual([s for s in waited if s >= 1], [2])
+
+    def test_a_count_without_its_list_is_no_answer(self):
+        old = net.fetch_json
+        try:
+            for said in ({"total_count": 3, "items": []}, {"total_count": 0, "incomplete_results": True, "items": []}):
+                net.fetch_json = lambda url, **k: (200, said)
+                sources._repos.clear()
+                sources.ahead(["drisse", "hublot"])
+                self.assertEqual(sources.github_repos("drisse"), ("?", "GitHub gave an incomplete answer"))
+        finally:
+            net.fetch_json = old
+
+    def test_an_answer_of_another_shape_does_not_stop_the_quick_check(self):
+        old = net.fetch_json
+        try:
+            for said in ({"items": []}, {"total_count": 3, "items": None}, {"total_count": None, "items": [{}]}, {"total_count": 0, "items": {}}, {"total_count": 200, "items": [{}] * 100}, []):
+                net.fetch_json = lambda url, **k: (200, said)
+                sources.ahead(["drisse", "hublot"])
+                self.assertEqual(sources.ask("github-repos", sources.Source("github", sources.github_repos, None, False), "drisse")[0], "?", said)
+        finally:
+            net.fetch_json = old
+
+    def test_a_crowded_name_says_what_was_not_read(self):
+        old = net.fetch_json
+        try:
+            for stars in (500, 3):
+                net.fetch_json = lambda url, **k: (200, {"total_count": 4000, "items": [{"name": f"pop{i}", "full_name": f"x/pop{i}", "stargazers_count": stars} for i in range(100)]})
+                for first in (sources._repos.clear, lambda: sources.ahead(["pop"])):  # the full check, then the quick one
+                    first()
+                    state, detail = sources.github_repos("pop")
+                    self.assertEqual(state, "close")
+                    self.assertRegex(detail, "^4000 .*the others were not read$")
+        finally:
+            net.fetch_json = old
+
+    def test_a_crowded_name_that_someone_bears_or_that_is_yours(self):
+        old, shelf = net.fetch_json, [{"name": "pop" if i == 5 else f"pop{i}", "full_name": f"me/pop{i}", "stargazers_count": 500} for i in range(100)]
+        net.fetch_json = lambda url, **k: (200, {"total_count": 4000, "items": shelf})
+        try:
+            self.assertIn("4000 contain it (the 100 most followed were read)", sources.github_repos("pop")[1])
+            sources.ahead(["pop"])
+            self.assertIn("4000 contain it among the followed ones (the 100 most followed were read)", sources.github_repos("pop")[1])
+            sources._repos.clear(); sources.MINE.add("me")
+            self.assertIn("none of that name but yours among the 100", sources.github_repos("pop")[1])
+        finally:
+            net.fetch_json = old
+            sources.MINE.clear()
 
     def test_a_private_repository_never_shows(self):
         repo = lambda n, private: {"name": "drisse", "full_name": n, "private": private, "stargazers_count": 50}
@@ -1971,6 +2066,17 @@ class Marks(Base):
         self.assertEqual(self.mesh(None)[0], "?")
         self.assertEqual(self.mesh([])[1], "?")  # register not covered
 
+    def test_a_mark_under_attack_is_still_in_force(self):
+        for s in ("Suspended", "Amended", "Invalidity proceeding pending", "Revocation proceeding pending", "cancellation_pending", "Partially cancelled", "Refused in part",
+                  "Registered, expires 2030-01-01", "Opposition withdrawn", "Opposition rejetée", "Retrait de l'opposition", "Registered - cancellation filed", "Under cancellation",
+                  "Cancellation rejected", "Provisional refusal", "Appeal withdrawn", "Demande de radiation", "Demande en nullité rejetée", "Demande en déchéance totale",
+                  "Invalidation rejected", "Partly cancelled", "Cancelled for some goods", "Refusal withdrawn", "Registration renewal deadline 2030", "Not refused", "Cancelled - in part", "Cancelled (class 9)", "Refused (provisional)", "Expired - renewal possible", "Cancelled/Registered", "Retrait total rejeté", "Retrait", "Renonciation annulée", "Demande d'une renonciation totale", "Refused, appeal pending", "Registration cancelled, proceeding pending", "", "Interruption of proceeding", "Marque enregistrée", "Renouvellement demandé", None):
+            self.assertTrue(marks.in_force(s), s)
+            self.assertEqual(self.mesh([("Drisse", s)])[0], "taken", s)
+        for s in ("Ended", "registration_ended", "Dead", "Expired", "Lapsed", "Registration cancelled", "Registration surrendered", "Application withdrawn", "Application refused", "Invalidated", "Abandoned", "Revoked", "Removed", "Cancelled", "CANCELED", "Marque ayant fait l’objet d’un retrait total", "Withdrawn by owner",
+                  "Demande totalement rejetée", "Marque ayant fait l'objet d'un retrait total", "Marque ayant fait l'objet d'une renonciation totale", "Marque annulée", "Marque déchue", "Marque expirée", "Enregistrement expiré", "Radiée"):
+            self.assertFalse(marks.in_force(s), s)
+
     def test_one_register_a_question_and_no_question_twice(self):
         old, asked = (net.mcp, marks.coverage), []
 
@@ -2276,7 +2382,13 @@ class Marks(Base):
     @staticmethod
     def inpi_xml(count, *rows):
         return "".join([f"<count>{count}</count>"] + [f'<result><fields><field name="ukey"><value>{k}|1</value></field><field name="Mark"><value>{m}</value></field>'
-                       f'<field name="ClassNumber"><value>{c}</value></field></fields></result>' for k, m, c in rows]).encode()
+                       f'<field name="ClassNumber"><value>{c}</value></field><field name="MarkCurrentStatusCode"><value>{"".join(s)}</value></field></fields></result>' for k, m, c, *s in rows]).encode()
+
+    def test_inpi_leaves_out_a_mark_that_is_over(self):
+        for status, state in (("Demande totalement rejetée", "free"), ("Marque ayant fait l'objet d'un retrait total", "free"), ("Marque renouvelée", "taken")):
+            marks._found.clear()
+            self.inpi_says(lambda o: (200, self.inpi_xml(1, ("FMARK", "DRISSE", 9, status))))
+            self.assertEqual(marks.inpi("drisse", "FR", [9])[0], state, status)
 
     def test_inpi_gives_each_mark_to_its_register(self):
         asked = self.inpi_says(lambda o: (200, self.inpi_xml(3, ("FMARK", "DRISSE", 9), ("CTMARK", "DRISSE PARTNERS", 42), ("TMINT", "DRISSE", 25))))

@@ -1,6 +1,6 @@
 # Pace kept by the script
 
-Read on 2026-12-18. A limit applies to an address; in the cloud or behind a VPN others have already spent part of it. The script stays below, keeps its count across runs, and obeys `Retry-After`: a site that asks to stop is left alone, and its checks answer `?` unless another service offers the same information openly under its own terms (a registrar for a domain). Reaching the same site through another address is not an answer.
+Read on 2026-12-18. A limit applies to an address; in the cloud or behind a VPN others have already spent part of it. The script stays below, keeps its count across runs, and obeys `Retry-After` (for GitHub, `X-Ratelimit-Reset` too): a site that asks to stop is left alone, and its checks answer `?` unless another service offers the same information openly under its own terms (a registrar for a domain). Reaching the same site through another address is not an answer.
 
 | Site | Known limit | Where it comes from | Kept here |
 |---|---|---|---|
@@ -8,7 +8,7 @@ Read on 2026-12-18. A limit applies to an address; in the cloud or behind a VPN 
 | Google (.dev, .app, .page) | "no usage limits" in its documentation, refusals measured at 10/s | developers.google.com/domains/rdap/doc/usage; same tool | 1/s, 40/min |
 | Verisign (.com, .net) | not published | — | 2/s, 60/min |
 | CentralNic (.xyz, .art…) | 1,800 per 15 min for WHOIS | centralnicregistry.com/policies/whois-guidance | 120 per 15 min |
-| GitHub search | 10/min, 30 with a token or `gh` | docs.github.com/rest/search | 8 or 25/min |
+| GitHub search | 10/min, 30 with a token or `gh`; the limit is told by a 403 or a 429 | docs.github.com/rest/search, docs.github.com/en/rest/using-the-rest-api/rate-limits-for-the-rest-api | 8 or 25/min |
 | Hugging Face | 500 per 5 min without account | huggingface.co/docs/hub/rate-limits | 250 per 5 min |
 | Docker Hub | 180 per window of about a minute | response headers | 90/min |
 | Mastodon | 300 per 5 min | response headers | 150 per 5 min |

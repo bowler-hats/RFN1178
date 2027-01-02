@@ -74,24 +74,34 @@ def _read_repos(names, followed=False):
     s, j = net.fetch_json(url)
     if s != 200 or not j or "items" not in j:
         return {n: (UNKNOWN, f"status {s}") for n in names}
-    items, total = list(j["items"]), j["total_count"]
+    items, total = j["items"], j.get("total_count")
+    if not isinstance(items, list) or type(total) is not int:
+        return {n: (UNKNOWN, "unexpected answer") for n in names}
+    partial = j.get("incomplete_results") or total and not items  # GitHub ran out of time, or counts repositories it does not list
     if followed and 100 < total <= 300:  # the next pages cost less than asking again with fewer names
         for page in range(2, -(-total // 100) + 1):
-            items += (net.fetch_json(f"{url}&page={page}")[1] or {}).get("items", [])
+            items += (net.fetch_json(f"{url}&page={page}")[1] or {}).get("items") or []
     all_seen = total <= len(items)
-    if not all_seen and items[-1]["stargazers_count"] >= FOLLOWED and len(names) > 1:
+    if items and not all_seen and items[-1]["stargazers_count"] >= FOLLOWED and len(names) > 1:
         return {}  # followed repositories may be hidden further down: ask again with fewer names
     out = {}
     for n in names:
         around = [r for r in items if flat(n) in flat(r["name"]) and not r.get("private")]
         same = [r for r in around if flat(r["name"]) == flat(n) and not mine(r["full_name"])]
         count = total if len(names) == 1 else len(around) if all_seen else None
-        tail = f", {count} contain it" if count is not None else ""
+        tail = "" if count is None else f", {count} contain it{' among the followed ones' if followed else ''}" + ("" if all_seen else f" (the {len(items)} most followed were read)")
+        if not same and partial:
+            out[n] = UNKNOWN, "GitHub gave an incomplete answer"
+            continue
+        if not same and not all_seen and len(names) == 1:
+            own = " but yours" if any(flat(r["name"]) == flat(n) for r in around) else ""
+            out[n] = CLOSE, f"{total}{' followed' if followed else ''} repositories contain it; none of that name{own} among the {len(items)} most followed, the others were not read"
+            continue
         if not same and followed:  # the small ones were not asked for: "free" would say too much
             out[n] = CLOSE, (f"{len(around)} followed repositories contain it" if around else "no followed repository of that name") + "; smaller ones not looked for"
             continue
         if not same:
-            out[n] = (CLOSE, f"{count} repositories contain it" if count is not None else "no followed repository of that name") if around or not all_seen else (FREE, "")
+            out[n] = (CLOSE, f"{count} repositories contain it") if around else (FREE, "")
             continue
         top = ", ".join(f"{r['full_name']} ({r['stargazers_count']} stars)" for r in same[:3])
         known = same[0]["stargazers_count"] >= FOLLOWED
@@ -102,7 +112,10 @@ def _read_repos(names, followed=False):
 def ahead(names):
     """Ask GitHub about many names five at a time, followed repositories only: its searches are the scarcest."""
     def read(batch):
-        got = _read_repos(batch, True)
+        try:
+            got = _read_repos(batch, True)
+        except (KeyError, TypeError, AttributeError, ValueError):  # not the answer expected: each name is asked again alone, where it reads "?"
+            return
         _repos.update({n: v for n, v in got.items() if v[0] != UNKNOWN})
         if not got:
             read(batch[:len(batch) // 2])
