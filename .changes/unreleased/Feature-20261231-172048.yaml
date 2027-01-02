@@ -1,0 +1,3 @@
+kind: Feature
+body: The skill now comes with a user guide, six short pages in its guide/ folder, and Claude answers from it when you ask how to use the skill. The README is shorter and leads to the guide; what it said of the sites asked and of the accounts is now in docs/sites.md.
+time: 2026-12-31T17:20:48.130190159Z

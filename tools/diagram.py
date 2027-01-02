@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Draws the diagram of the README, light and dark, from the text below: docs/how-it-works-{light,dark}.svg.
+"""Draws the diagram in docs/, light and dark, from the text below: docs/how-it-works-{light,dark}.svg.
 
     python3 tools/diagram.py            write both files
     python3 tools/diagram.py --check    fail when they no longer match this script

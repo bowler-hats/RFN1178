@@ -20,6 +20,7 @@ Run `python3 ${CLAUDE_SKILL_DIR}/scripts/names.py` (beside this file: `scripts/n
 
 - Only one question, "is X taken?": `quick NAME --tlds … --channels …`, then a web search for homonyms. Add `--markets EU,US --classes 9,42` when trade marks matter, and `--professional` if the person acts as a business. Stop there.
 - Renaming: `rename OLD` lists what carries the old name. Show it, with the effort each line asks, then follow the steps below. The renaming itself is another piece of work, on the person's word.
+- A question on how to use this skill ("how do I take up a search again?", "what does *close* mean?"): answer from the `guide/` folder, beside this file, in the person's language: its `README.md` says which page. Do not start a search.
 
 ## 1. Brief and taste
 
@@ -123,6 +124,6 @@ When the search ends, ask whether to keep the page or delete it. Keeping it save
 
 **A longer mark that holds the name is for you to read**, not for the script to judge: a firm of the same trade called "X Studio" is a conflict where "Port X", a harbour, is not. It comes out as `close`, to be read and recorded with `marks`.
 
-`taken`: the identifier itself is gone. `used`: the same name exists under another owner. `close`: a name contains it or resembles it. `free`: the source answered and does not know it. The quick check looks only for GitHub repositories with ten stars or more; `check` looks for all of them. `?`: not verified, never to be called free; offer what would lift it, a free account when it truly changes the result (`references/accounts.md`), another reader for a blocked site (`references/platforms.md`), or the link to open.
+`taken`: the identifier itself is gone. `used`: the same name exists under another owner. `close`: a name contains it or resembles it, or the same name exists where it may weigh less (a repository with few stars, a mark in other classes, an international mark); on GitHub, `screen` also says it when it found no followed repository of that name. `free`: the source answered and does not know it. `screen` looks only for GitHub repositories with ten stars or more; `quick` and `check` look for all of them. `?`: not verified, never to be called free; offer what would lift it, a free account when it truly changes the result (`references/accounts.md`), another reader for a blocked site (`references/platforms.md`), or the link to open.
 
 A verdict is a signal, not legal advice; for a commercial name, recommend a trade mark professional before filing. Reserve and buy nothing: give the ordered list of what to reserve the same day, with for the domain the price at their registrar on that day, renewal included, and what protects it there (`references/registrars.md`).
